@@ -16,9 +16,8 @@ class Extended_PostInit_EventHandlers {
     };
 };
 
-// class Extended_DisplayLoad_EventHandlers {
-//     class RscDiary {
-//         // Override the ace_markers event handler to call our custom initialization function
-//         ace_markers = QUOTE(call FUNC(mapDisplayInitEH));
-//     };
-// };
+class Extended_DisplayLoad_EventHandlers {
+    class RscDiary {
+        ADDON = QUOTE(_this call (uiNamespace getVariable 'DFUNC(initDisplayDiary)'));
+    };
+};
