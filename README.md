@@ -8,6 +8,8 @@
 - ACRE2 Mesh Network
   - Shows how you're connected to other players
   - Draws lines between radios to show the connection
-- UAV Signal Strength
-  - Reduces feed resolution based on signal strength
-  - Disables TI feed if signal strength is too low (engine limitation)
+- Radio Synced Markers
+  - Markers are not global, they are shared over the ACRE2 mesh with your current contacts
+  - Changes are relayed onwards, so information spreads through the network
+  - When contact is re-established, missed changes are exchanged
+  - Markers are lost on death and have to be re-learned over the radio

@@ -2,12 +2,12 @@
 
 class CfgPatches {
     class ADDON {
-        name = QUOTE(COMPONENT);
+        name = COMPONENT_NAME;
         units[] = {};
         weapons[] = {};
         requiredVersion = REQUIRED_VERSION;
         requiredAddons[] = { "cba_main" };
-        author = "AUTHOR";
+        author = "Brett Mayson";
         VERSION_CONFIG;
     };
 };

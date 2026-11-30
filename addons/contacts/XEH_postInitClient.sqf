@@ -21,6 +21,7 @@ addMissionEventHandler ["ExtensionCallback", {
                 [QGVAR(update), [_id, _data]] call CBA_fnc_localEvent;
             }, 0.2, _data] call CBA_fnc_addPerFrameHandler;
             GVAR(contactsLoopHandler) set [_data, _loopHandler];
+            [QGVAR(added), [_data]] call CBA_fnc_localEvent;
         };
         case "removed": {
             if (aid_debug) then {
@@ -63,18 +64,3 @@ addMissionEventHandler ["ExtensionCallback", {
     _bodyBag setVariable [QGVAR(color), [_unit, false] call FUNC(color), true];
 }] call CBA_fnc_addEventHandler;
 
-// Process marker deltas from contacts
-[QGVAR(update), {
-    params ["_id", "_data"];
-    
-    // If markers addon is available and contact has marker deltas
-    private _applyRemoteMarker = missionNamespace getVariable [QEFUNC(markers,applyRemoteMarker), nil];
-    if (!isNil "_applyRemoteMarker" && ((_data getOrDefault ["markerDeltas", []]) isNotEqualTo [])) then {
-        private _markerDeltas = _data get "markerDeltas";
-        {
-            private _markerDelta = _x;
-            private _markerId = _markerDelta get "id";
-            [_markerId, _markerDelta] call _applyRemoteMarker;
-        } forEach _markerDeltas;
-    };
-}] call CBA_fnc_addEventHandler;

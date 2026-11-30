@@ -1,93 +1,36 @@
 #include "..\script_component.hpp"
+/*
+ * Sets up a map display for radio synced markers:
+ * - delete key, the engine only deletes its own user markers, so this handles ours
+ * - hover info
+ *
+ * Arguments:
+ * 0: Map display <DISPLAY>
+ *
+ * Return Value:
+ * None
+ */
 
-params ["_display", "_mapCtrl"];
+#include "\a3\ui_f\hpp\defineDIKCodes.inc"
 
-// Initialize cursor tracking variables
-GVAR(cursorMoved) = diag_tickTime;
-GVAR(cursorChecked) = false;
+params ["_display"];
 
-// Track cursor movement to throttle proximity checks
-_mapCtrl ctrlAddEventHandler ["MouseMoving", {
-    GVAR(cursorMoved) = diag_tickTime;
-    GVAR(cursorChecked) = false;
+_display displayAddEventHandler ["KeyDown", {
+    params ["_display", "_key", "_shift", "_ctrl", "_alt"];
+    if (_key != DIK_DELETE || {_shift || _ctrl || _alt}) exitWith { false };
+    private _map = _display displayCtrl ID_DIARY_MAP;
+    if (isNull _map) exitWith { false };
+    (ctrlMapMouseOver _map) params [["_type", ""], ["_marker", ""]];
+    if (_type == "marker" && {_marker in GVAR(ids)}) then {
+        // The MarkerDeleted handler shares the deletion
+        deleteMarkerLocal _marker;
+    };
+    false
 }];
 
-// Draw event handler for marker hover detection
-_mapCtrl ctrlAddEventHandler ["Draw", {
-    params ["_control"];
-    
-    // Only process if we have markers to track
-    if (count GVAR(tracking) == 0) exitWith {};
-    
-    // Skip expensive checks if cursor hasn't moved and we already checked
-    if (GVAR(cursorChecked) || {diag_tickTime - GVAR(cursorMoved) < 0.1}) exitWith {
-        // Still update position if already hovering
-        if (!isNil GVAR(hoveredMarker)) then {
-            private _mousePos = getMousePosition;
-            private _display = findDisplay 12;
-            if (!isNil "_display") then {
-                private _hoverCtrl = _display displayCtrl IDC_MARKER_HOVER;
-                if (!isNil "_hoverCtrl" && (ctrlShown _hoverCtrl)) then {
-                    _hoverCtrl ctrlSetPosition [_mousePos#0 + 0.01, _mousePos#1 + 0.01, 0.35, 0.2];
-                    _hoverCtrl ctrlCommit 0;
-                };
-            };
-        };
-    };
-    
-    GVAR(cursorChecked) = true;
-    
-    private _mousePos = getMousePosition;
-    private _hoveredNow = "";
-    private _closest = 9999;
-    
-    // Check all tracked markers for cursor proximity using screen-space distance
-    {
-        private _id = _x;
-        private _markerPos = getMarkerPos _id;
-        private _screenPos = _control ctrlMapWorldToScreen _markerPos;
-        private _distance = _screenPos distance2D _mousePos;
-        
-        // Check if cursor is close enough (screen space: ~0.01 = 30m at normal zoom)
-        if (_distance <= 0.01 && _distance < _closest) then {
-            _closest = _distance;
-            _hoveredNow = _id;
-        };
-    } forEach GVAR(tracking);
-    
-    // If hovering over a different marker, update display
-    if (_hoveredNow != GVAR(hoveredMarker)) then {
-        GVAR(hoveredMarker) = _hoveredNow;
-        
-        private _display = findDisplay 12;
-        if (!isNil "_display") then {
-            private _hoverCtrl = _display displayCtrl IDC_MARKER_HOVER;
-            if (!isNil "_hoverCtrl") then {
-                if (_hoveredNow != "") then {
-                    GVAR(markerHoverInfo) = [_hoveredNow] call FUNC(formatHover);
-                    private _infoCtrl = _hoverCtrl controlsGroupCtrl IDC_MARKER_HOVER_INFO;
-                    _infoCtrl ctrlSetStructuredText parseText GVAR(markerHoverInfo);
-                    _hoverCtrl ctrlSetPosition [_mousePos#0 + 0.01, _mousePos#1 + 0.01, 0.35, 0.2];
-                    _hoverCtrl ctrlShow true;
-                    _hoverCtrl ctrlCommit 0;
-                } else {
-                    GVAR(markerHoverInfo) = "";
-                    _hoverCtrl ctrlShow false;
-                    _hoverCtrl ctrlCommit 0;
-                };
-            };
-        };
-    } else {
-        // Update tooltip position to follow cursor
-        if (GVAR(hoveredMarker) != "") then {
-            private _display = findDisplay 12;
-            if (!isNil "_display") then {
-                private _hoverCtrl = _display displayCtrl IDC_MARKER_HOVER;
-                if (!isNil "_hoverCtrl" && (ctrlShown _hoverCtrl)) then {
-                    _hoverCtrl ctrlSetPosition [_mousePos#0 + 0.01, _mousePos#1 + 0.01, 0.35, 0.2];
-                    _hoverCtrl ctrlCommit 0;
-                };
-            };
-        };
-    };
+private _map = _display displayCtrl ID_DIARY_MAP;
+if (isNull _map || {isNull (_display displayCtrl IDC_MARKER_HOVER)}) exitWith {};
+
+_map ctrlAddEventHandler ["Draw", {
+    call FUNC(hover);
 }];
