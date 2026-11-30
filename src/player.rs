@@ -90,7 +90,7 @@ impl Contacts {
                 }
             }
         }
-        for (net_id, _) in last.iter() {
+        for net_id in last.keys() {
             if !new_contacts.contains_key(net_id) && *net_id != NetId::empty() {
                 println!("Contact removed: {}", net_id.0);
                 if let Err(e) = ctx.callback_data("aid_contacts", "removed", net_id.0.clone()) {
