@@ -5,35 +5,43 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    # Windows, the extension is a Windows DLL
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
       - name: Setup HEMTT
         uses: arma-actions/hemtt@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: Swatinem/rust-cache@v1
-        with:
-          key: arma
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: Build Extension
         run: |
           cargo build --release
           cp target/release/aid.dll aid_x64.dll
 
-      - name: Build Mod
+      - name: Build
         run: hemtt build
 
       - name: Rename build folder
         run: mv .hemttout/build .hemttout/@aid
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: aid.zip
           path: .hemttout/@*
-          include-hidden-files: true 
+          include-hidden-files: true

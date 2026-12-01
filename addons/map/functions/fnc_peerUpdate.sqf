@@ -131,7 +131,7 @@ private _pos = if GVAR(followCursor) then {
 _peerCtrl ctrlSetPosition [
     _pos#0, _pos#1, PEER_WIDTH, _height + 0.04
 ];
-private _pos = ctrlPosition _infoCtrl;
+_pos = ctrlPosition _infoCtrl;
 _infoCtrl ctrlSetPosition [_pos#0, _pos#1, PEER_WIDTH, _height];
 _infoCtrl ctrlCommit 0;
 

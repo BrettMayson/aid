@@ -46,7 +46,7 @@ private _lines = [
     [format ["Placed by %1", _author call _escape], _created call _time] call _line
 ];
 
-if (_editor != "" && {_edited != _created || {_editor != _author}}) then {
+if (_editor != "" && {_edited != _created || _editor != _author}) then {
     _lines pushBack ([format ["Edited by %1", _editor call _escape], _edited call _time, "#FFD700"] call _line);
 };
 

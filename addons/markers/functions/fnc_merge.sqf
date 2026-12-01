@@ -25,7 +25,7 @@ private _accepted = [];
     (_state getOrDefault [_field, [nil, -1, ""]]) params ["", "_localVersion", "_localUid"];
 
     private _newer = _version > _localVersion || {
-        _version == _localVersion && {_uid != _localUid} && {
+        _version == _localVersion && _uid != _localUid && {
             private _pair = [_uid, _localUid];
             _pair sort true;
             (_pair select 1) == _uid

@@ -1,4 +1,5 @@
 name = "Advanced Interactive Devices"
+author = "Brett Mayson"
 prefix = "aid"
 mainprefix = "z"
 

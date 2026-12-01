@@ -18,6 +18,6 @@ class Extended_PostInit_EventHandlers {
 
 class Extended_DisplayLoad_EventHandlers {
     class RscDiary {
-        ADDON = QUOTE(_this call (uiNamespace getVariable 'DFUNC(initDisplayDiary)'));
+        ADDON = QUOTE(call (uiNamespace getVariable 'DFUNC(initDisplayDiary)'));
     };
 };
